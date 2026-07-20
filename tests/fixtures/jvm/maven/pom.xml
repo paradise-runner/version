@@ -1,0 +1,9 @@
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <artifactId>parent-pom</artifactId>
+    <version>9.9.9</version>
+  </parent>
+  <artifactId>my-service</artifactId>
+  <version>3.2.1</version>
+</project>

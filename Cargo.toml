@@ -1,0 +1,21 @@
+[package]
+name = "version-cli"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "version"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+quick-xml = "0.31"
+regex = "1"
+
+[dev-dependencies]
+tempfile = "3"
+assert_cmd = "2"
+predicates = "3"
