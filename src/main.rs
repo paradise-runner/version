@@ -27,6 +27,14 @@ struct Cli {
     /// Output as JSON instead of plain text
     #[arg(long)]
     json: bool,
+
+    /// Only print the version string (useful for scripting)
+    #[arg(long)]
+    only_version: bool,
+
+    /// Only print the project name (useful for scripting)
+    #[arg(long)]
+    only_name: bool,
 }
 
 fn registry() -> Vec<Box<dyn Detector>> {
@@ -84,7 +92,45 @@ fn main() -> ExitCode {
     match run(&cli.path) {
         Ok(results) => {
             if cli.json {
-                println!("{}", serde_json::to_string_pretty(&results).unwrap());
+                if cli.only_version || cli.only_name {
+                    let filtered: Vec<serde_json::Value> = results
+                        .iter()
+                        .map(|r| {
+                            let mut obj = serde_json::Map::new();
+                            if cli.only_name {
+                                obj.insert(
+                                    "name".to_string(),
+                                    serde_json::Value::String(r.name.clone()),
+                                );
+                            }
+                            if cli.only_version {
+                                let v = r
+                                    .version
+                                    .clone()
+                                    .unwrap_or_else(|| "(unknown)".to_string());
+                                obj.insert("version".to_string(), serde_json::Value::String(v));
+                            }
+                            serde_json::Value::Object(obj)
+                        })
+                        .collect();
+                    println!("{}", serde_json::to_string_pretty(&filtered).unwrap());
+                } else {
+                    println!("{}", serde_json::to_string_pretty(&results).unwrap());
+                }
+            } else if cli.only_version && cli.only_name {
+                for r in &results {
+                    let version = r.version.clone().unwrap_or_else(|| "(unknown)".to_string());
+                    println!("{} {}", r.name, version);
+                }
+            } else if cli.only_version {
+                for r in &results {
+                    let version = r.version.clone().unwrap_or_else(|| "(unknown)".to_string());
+                    println!("{version}");
+                }
+            } else if cli.only_name {
+                for r in &results {
+                    println!("{}", r.name);
+                }
             } else {
                 for r in &results {
                     let version = r.version.clone().unwrap_or_else(|| "(unknown)".to_string());

@@ -28,6 +28,12 @@ version /path/to/project
 
 # JSON output (useful for scripting)
 version --json /path/to/project
+
+# Just the version string (great for CI / scripts)
+version --only-version /path/to/project
+
+# Just the project name
+version --only-name /path/to/project
 ```
 
 Example output:
@@ -38,6 +44,20 @@ my-lib 0.3.0 (rust, Cargo.toml)
 ```
 
 If the manifest doesn't contain a version, the tool checks `git describe --tags` and strips the leading `v` (e.g. `v2.1.0` → `2.1.0`).
+
+### Scripting examples
+
+```sh
+# Tag a Docker image with the project version
+docker build -t my-app:$(version --only-version .)
+
+# Read the project name in CI
+NAME=$(version --only-name .)
+echo "Building $NAME..."
+
+# Combine with --json for more structured scripting
+version --only-name --only-version --json .
+```
 
 ## Supported ecosystems
 
